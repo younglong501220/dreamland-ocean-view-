@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #fffdf7;
+  --cream-soft: rgba(255, 253, 247, 0.94);
+  --wood-dark: #5c3d2e;
+  --wood-mid: #8b5e3c;
+  --wood-light: #d7b899;
+  --grass: #5fb854;
+  --grass-dark: #45963b;
+  --sakura: #ff8fb1;
+  --sakura-soft: #ffe8ef;
+  --sky: #55b4d4;
+  --gold: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: linear-gradient(180deg, #9ce3ff 0%, #d8f4ff 60%, #ffeef4 100%);
+  color: var(--wood-dark);
+}
+
+@keyframes floatBob {
+  0%, 100% {
+    transform: translate(-50%, -100%);
+  }
+  50% {
+    transform: translate(-50%, -112%);
+  }
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -40%) scale(0.92);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -85%) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -180%) scale(1);
+  }
+}
+
+@keyframes toastInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+}
+
+.animate-float-bob {
+  animation: floatBob 1.8s infinite ease-in-out;
+}
+
+.animate-float-up {
+  animation: floatUpFade 1.35s forwards ease-out;
+}
+
+.animate-toast {
+  animation: toastInOut 2.6s forwards ease;
+}
+
+.customer-bubble-tail::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 7px 6px 0 6px;
+  border-style: solid;
+  border-color: var(--wood-mid) transparent transparent transparent;
+}
+
+.customer-bubble-tail.ready-match::after {
+  border-color: var(--grass) transparent transparent transparent;
+}
