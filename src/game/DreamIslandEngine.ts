@@ -1484,6 +1484,66 @@ export class DreamIslandEngine {
     this.interactiveObjects = this.interactiveObjects.filter((o) => !set.has(o));
   }
 
+  // ==================== 存檔 ====================
+  toSaveData() {
+    return {
+      v: 1 as const,
+      coins: this.coins,
+      stars: this.stars,
+      cropsHarvested: this.cropsHarvested,
+      dishesServed: this.dishesServed,
+      totalCoinsEarned: this.totalCoinsEarned,
+      unlockedAchievements: this.unlockedAchievements,
+      inventory: this.inventory,
+      selectedCrop: this.selectedCrop,
+      upgrades: this.upgrades,
+      plots: this.farmPlots.map((p) => ({ crop: p.cropType, progress: p.progress })),
+      cycleTime: this.cycleTime,
+    };
+  }
+
+  /** 讀取存檔：重新啟用已購買的擴建、種回田裡的作物，再還原金幣與統計 */
+  applySaveData(d: ReturnType<DreamIslandEngine['toSaveData']> | null): boolean {
+    if (!d || d.v !== 1 || !d.upgrades) return false;
+    const realToast = this.callbacks.onToast;
+    this.callbacks = { ...this.callbacks, onToast: () => {} };
+    try {
+      (Object.keys(d.upgrades) as UpgradeId[]).forEach((key) => {
+        if (d.upgrades[key] && !this.upgrades[key]) {
+          this.coins = Number.MAX_SAFE_INTEGER;
+          try { this.buyUpgrade(key); } catch { /* 單一擴建失敗不影響其他 */ }
+        }
+      });
+      d.plots.forEach((p, i) => {
+        const plot = this.farmPlots[i];
+        if (!plot) return;
+        if (p.crop) {
+          this.setPlotCrop(plot, p.crop, Math.min(1, Math.max(0, p.progress)));
+        } else if (plot.cropType) {
+          this.clearGroup(plot.plantContainer);
+          plot.cropType = null;
+          plot.progress = 0;
+          plot.mature = false;
+          plot.fruits = [];
+          plot.stemGroup = null;
+        }
+      });
+    } finally {
+      this.callbacks = { ...this.callbacks, onToast: realToast };
+    }
+    this.coins = d.coins;
+    this.stars = d.stars;
+    this.cropsHarvested = d.cropsHarvested;
+    this.dishesServed = d.dishesServed;
+    this.totalCoinsEarned = d.totalCoinsEarned;
+    this.unlockedAchievements = { ...this.unlockedAchievements, ...d.unlockedAchievements };
+    this.inventory = { ...this.inventory, ...d.inventory };
+    this.selectedCrop = d.selectedCrop;
+    this.cycleTime = d.cycleTime;
+    this.emitSnapshot();
+    return true;
+  }
+
   buyUpgrade(key: UpgradeId): void {
     this.soundManager.unlock();
     if (this.upgrades[key]) return;

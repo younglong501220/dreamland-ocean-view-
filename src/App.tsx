@@ -13,6 +13,11 @@ import {
   UpgradeId,
 } from './game/constants';
 import { DreamIslandEngine } from './game/DreamIslandEngine';
+import { readSave, writeSave, clearSave, startAutoSave, showSaveToast } from './saveGame';
+
+// 本機存檔：金幣、星級、倉庫作物、田地、已購買的擴建、成就與時間
+const SAVE_KEY = 'dreamland-ocean-view-save-v1';
+let savingDisabled = false;
 
 interface ToastItem {
   id: number;
@@ -115,6 +120,10 @@ export default function App() {
       onContextLost: (lost) => setContextLost(lost),
     });
     engineRef.current = engine;
+    if (engine.applySaveData(readSave(SAVE_KEY))) showSaveToast('已讀取上次的度假島進度');
+    const stopAutoSave = startAutoSave(() => {
+      if (!savingDisabled) writeSave(SAVE_KEY, engine.toSaveData());
+    });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'h' || e.key === 'H') {
@@ -128,6 +137,7 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
+      stopAutoSave();
       window.removeEventListener('keydown', onKeyDown);
       engine.dispose();
       engineRef.current = null;
@@ -330,6 +340,20 @@ export default function App() {
             className="bg-[#fffdf7]/95 border-[2.5px] border-[#d7b899] text-[#5c3d2e] rounded-full px-3.5 py-1.5 text-[13px] font-bold cursor-pointer shadow-[0_8px_24px_rgba(92,61,46,0.16)] transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap"
           >
             🎥 重設視角
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!window.confirm('確定要重新開始嗎？金幣、田地與擴建都會回到最初。')) return;
+              savingDisabled = true;
+              clearSave(SAVE_KEY);
+              window.location.reload();
+            }}
+            title="重新開始（清除存檔）"
+            className="bg-[#fffdf7]/95 border-[2.5px] border-[#d7b899] text-[#5c3d2e] rounded-full px-3.5 py-1.5 text-[13px] font-bold cursor-pointer shadow-[0_8px_24px_rgba(92,61,46,0.16)] transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap"
+          >
+            🔄 重新開始
           </button>
 
           <button
