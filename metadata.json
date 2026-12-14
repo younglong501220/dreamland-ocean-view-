@@ -1,6 +1,0 @@
-{
-  "name": "解憂夢幻島 — 海景咖啡吧擴建與田園音效完整版",
-  "description": "3D 田園餐廳模擬經營遊戲：玻璃溫室菜園、開放式木質廚房、海景咖啡吧與花藝甜點屋擴建，搭配純代碼 Web Audio 田園療癒音效。",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
